@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lanka Metro 3D, Makumbura Station &amp; Route 138 GPS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <canvas id="scene-canvas" aria-label="3D simulation of Sri Lanka Metro Transit Makumbura station, Foton bus, Colombo Fort, and live GPS route"></canvas>
+
+    <div class="hud-layer">
+      <header class="hud-top">
+        <div class="brand-float">
+          <h1 class="brand-title">Lanka Metro</h1>
+          <p class="brand-subtitle">Route 138, Makumbura to Colombo Fort</p>
+        </div>
+
+        <div class="top-controls">
+          <div id="camera-tabs" class="segmented-control" role="tablist" aria-label="Camera perspective">
+            <button type="button" class="seg-btn" role="tab" aria-selected="true" data-cam="station">Station</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-cam="interior">Bus interior</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-cam="driver">Driver cab</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-cam="chase">Chase</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-cam="orbit">Orbit</button>
+          </div>
+
+          <div id="time-tabs" class="segmented-control" role="tablist" aria-label="Time of day">
+            <button type="button" class="seg-btn" role="tab" aria-selected="true" data-time="golden">Golden</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-time="sun">Sun</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-time="night">Night</button>
+          </div>
+
+          <div id="weather-tabs" class="segmented-control" role="tablist" aria-label="Weather condition">
+            <button type="button" class="seg-btn" role="tab" aria-selected="true" data-weather="clear">Clear</button>
+            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-weather="rain">Rain</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="hud-toast" class="hud-toast" aria-live="polite"></div>
+
+      <div class="hud-bottom">
+        <div class="bottom-left-col">
+          <section id="driver-deck" class="glass-panel driver-deck" aria-label="Manual bus driver controls" hidden>
+            <div class="deck-row">
+              <div id="gear-tabs" class="segmented-control segmented-control--compact" role="tablist" aria-label="Transmission gear">
+                <button type="button" class="seg-btn seg-btn--gear" role="tab" aria-selected="false" data-gear="P">P</button>
+                <button type="button" class="seg-btn seg-btn--gear" role="tab" aria-selected="false" data-gear="R">R</button>
+                <button type="button" class="seg-btn seg-btn--gear" role="tab" aria-selected="false" data-gear="N">N</button>
+                <button type="button" class="seg-btn seg-btn--gear" role="tab" aria-selected="true" data-gear="D">D</button>
+              </div>
+
+              <div class="deck-group" aria-label="Turn indicators">
+                <button id="btn-sig-left" type="button" class="deck-chip" aria-pressed="false" title="Left turn signal (Q)">Left</button>
+                <button id="btn-sig-hazard" type="button" class="deck-chip" aria-pressed="false" title="Hazard lights (H)">Hazard</button>
+                <button id="btn-sig-right" type="button" class="deck-chip" aria-pressed="false" title="Right turn signal (E)">Right</button>
+              </div>
+            </div>
+
+            <div class="deck-row">
+              <div class="deck-group" aria-label="Bus systems">
+                <button id="btn-lights" type="button" class="deck-chip is-active" title="Cycle headlights (L)">Low beam</button>
+                <button id="btn-wipers" type="button" class="deck-chip" title="Cycle windshield wipers (V)">Wiper off</button>
+                <button id="btn-cabin" type="button" class="deck-chip is-active" aria-pressed="true" title="Toggle cabin lights (I)">Cabin</button>
+                <button id="btn-handbrake" type="button" class="deck-chip" aria-pressed="false" title="Parking brake (Space)">Park</button>
+                <button id="btn-horn" type="button" class="deck-chip deck-chip--horn" title="Hold for bus air horn (X)">Horn</button>
+              </div>
+            </div>
+
+            <div class="deck-row deck-pedals">
+              <button id="btn-steer-left" type="button" class="pedal-btn" title="Steer left (A)">Steer L</button>
+              <button id="btn-steer-right" type="button" class="pedal-btn" title="Steer right (D)">Steer R</button>
+              <button id="btn-pedal-brake" type="button" class="pedal-btn pedal-btn--brake" title="Brake (S)">Brake</button>
+              <button id="btn-pedal-gas" type="button" class="pedal-btn pedal-btn--gas" title="Accelerate (W)">Throttle</button>
+            </div>
+          </section>
+
+          <div class="sector-float">
+            <p id="sector-name" class="sector-title">Makumbura Multimodal</p>
+            <p id="sector-hint" class="sector-hint">Drag to orbit station, or click yellow STOP and NFC inside the bus</p>
+          </div>
+        </div>
+
+        <aside id="gps-card" class="glass-panel gps-card" aria-label="Route 138 telemetry">
+          <div class="gps-card-head">
+            <h2 class="gps-card-title">Route 138 telemetry</h2>
+            <button id="gps-collapse-btn" type="button" class="gps-collapse-btn" aria-expanded="true">
+              Hide
+            </button>
+          </div>
+
+          <div class="gps-collapsible">
+            <div class="gps-map-wrap">
+              <canvas id="gps-map-canvas" aria-label="Colombo Route 138 GPS map"></canvas>
+            </div>
+
+            <div class="bar-metrics tabular">
+              <div class="bar-row">
+                <span class="bar-label">Speed</span>
+                <div class="bar-track" aria-hidden="true">
+                  <div id="bar-speed" class="bar-fill" style="width: 0%"></div>
+                </div>
+                <span id="val-speed" class="bar-val">0 km/h</span>
+              </div>
+
+              <div class="bar-row">
+                <span class="bar-label">Corridor</span>
+                <div class="bar-track" aria-hidden="true">
+                  <div id="bar-progress" class="bar-fill" style="width: 0%"></div>
+                </div>
+                <span id="val-progress" class="bar-val">0%</span>
+              </div>
+            </div>
+
+            <div class="telemetry-meta tabular">
+              <div class="tele-item">
+                <span class="tele-label">Coordinates</span>
+                <span id="val-coords" class="tele-val">6.8442° N, 79.9657° E</span>
+              </div>
+              <div class="tele-item">
+                <span class="tele-label">Next stop</span>
+                <span id="val-next-stop" class="tele-val">Kottawa Junction (0.7 km)</span>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button id="btn-drive" type="button" class="btn-primary">Pause GPS</button>
+
+              <div id="mode-tabs" class="segmented-control segmented-control--compact" role="tablist" aria-label="Drive control mode">
+                <button type="button" class="seg-btn" role="tab" aria-selected="true" data-drive="auto">Auto GPS</button>
+                <button type="button" class="seg-btn" role="tab" aria-selected="false" data-drive="manual">Manual</button>
+              </div>
+            </div>
+
+            <div class="switch-row">
+              <button id="btn-doors" type="button" class="switch-btn" role="switch" aria-checked="true">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Doors</span>
+              </button>
+
+              <button id="btn-stop" type="button" class="switch-btn" role="switch" aria-checked="false">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Stop</span>
+              </button>
+
+              <button id="btn-audio" type="button" class="switch-btn" role="switch" aria-checked="false">
+                <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                <span>Audio</span>
+              </button>
+
+              <button id="btn-nfc" type="button" class="inline-action">Tap NFC</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
