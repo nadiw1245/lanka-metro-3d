@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": false,
   "description": "Photorealistic real-time Three.js & GLSL 3D simulation of Sri Lanka Metro Transit — Makumbura Multimodal Hub, Foton low-floor bus interior & exterior, Colombo Lotus Tower, Fort Railway Station, Indian Ocean Marine Drive, and live Route 138 GPS.",
-  "homepage": "https://nadiw1245.github.io/lanka-metro-3d/",
+  "homepage": "https://lanka-metro-3d.vercel.app",
   "repository": {
     "type": "git",
     "url": "https://github.com/nadiw1245/lanka-metro-3d.git"

@@ -2,13 +2,13 @@
 
 **Real-time photorealistic Three.js & GLSL simulation of Sri Lanka Metro Transit** — featuring **Makumbura Multimodal Hub**, a hollow interactive **Foton low-floor bus (exterior & purple-seat interior)**, the **356 m Colombo Lotus Tower (*Nelum Kuluna*)**, **Colombo Fort Railway Station**, the **Indian Ocean Marine Drive seafront**, and live **Colombo Route 138 GPS** with full manual bus driving physics.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0047FF?style=flat-square&logo=github)](https://nadiw1245.github.io/lanka-metro-3d/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?style=flat-square&logo=vercel)](https://lanka-metro-3d.vercel.app)
 [![Three.js](https://img.shields.io/badge/Three.js-0.187-000000?style=flat-square&logo=threedotjs)](https://threejs.org/)
 [![Vite](https://img.shields.io/badge/Vite-8.x-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![WebGL2 & GLSL](https://img.shields.io/badge/WebGL2-GLSL%20PBR%20%2B%204x%20MSAA-0EA5E9?style=flat-square)](https://www.khronos.org/webgl/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](./LICENSE)
 
-> **Live Interactive 3D Simulation:** [https://nadiw1245.github.io/lanka-metro-3d/](https://nadiw1245.github.io/lanka-metro-3d/)
+> **Live Interactive 3D Simulation:** [https://lanka-metro-3d.vercel.app](https://lanka-metro-3d.vercel.app)
 
 ![Makumbura Multimodal Hub in Golden Hour](docs/screenshots/makumbura-golden-hour.png)
 
@@ -124,8 +124,8 @@ npm run build
 npm run preview
 ```
 
-### Live Hosting with GitHub Pages
-This repository includes `.github/workflows/deploy.yml` and `base: './'` in `vite.config.js`. Every push to `main` automatically builds `dist/` and deploys the live 3D simulation to **[https://nadiw1245.github.io/lanka-metro-3d/](https://nadiw1245.github.io/lanka-metro-3d/)**.
+### Live Hosting on Vercel
+This repository is connected directly to **Vercel** (`main` branch auto-deploy). Every push to `main` automatically builds `dist/` and publishes updates live to **[https://lanka-metro-3d.vercel.app](https://lanka-metro-3d.vercel.app)**.
 
 ---
 
